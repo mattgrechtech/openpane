@@ -16,11 +16,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # The Android TV images are 32-bit x86, not x86_64.
         include:
-          - { api: 24, target: default, name: "Android 7 tablet" }
-          - { api: 29, target: android-tv, name: "Android 10 TV" }
-          - { api: 34, target: android-tv, name: "Android 14 TV" }
-          - { api: 34, target: google_apis, name: "Android 14 tablet" }
+          - { api: 24, target: default, arch: x86_64, name: "Android 7 tablet" }
+          - { api: 29, target: android-tv, arch: x86, name: "Android 10 TV" }
+          - { api: 34, target: android-tv, arch: x86, name: "Android 14 TV" }
+          - { api: 34, target: google_apis, arch: x86_64, name: "Android 14 tablet" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v5
@@ -39,6 +40,6 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
-          arch: x86_64
+          arch: ${{ matrix.arch }}
           disable-animations: true
           script: tools/smoke-test.sh app/build/outputs/apk/standard/debug/app-standard-debug.apk
